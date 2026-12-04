@@ -143,7 +143,17 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+	  LED_Task();
 
+	        if (fault_detected) {
+	            LED_SetError(LED_ERR_3);
+	        } else if (motor_dir == DIR_FWD) {
+	            LED_SetMotorForward();
+	        } else if (motor_dir == DIR_REV) {
+	            LED_SetMotorReverse();
+	        } else {
+	            LED_SetIdle();
+	        }
     /* USER CODE BEGIN 3 */
 
   }
