@@ -67,7 +67,7 @@ float pid_update(PID *pid, float setpoint, float measurement, float dt)
     if (measurement <= -170.0 && output < 0) {
        output = 0;
     }
-    if (HAL_GPIO_ReadPin(LIMA_GPIO_Port, LIMA_Pin)) output = 0;
+    if (HAL_GPIO_ReadPin(LIM_A_GPIO_Port, LIM_A_Pin)) output = 0;
     if (fabsf(output) < 1) output = 0;
 
     return output;

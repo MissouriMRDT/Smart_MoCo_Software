@@ -9,7 +9,6 @@
 #include "VNH.h"
 #include <stdlib.h>
 #include <stdio.h>
-#include <math.h>
 
 
 #define tolerance 2500//TODO: Callibrate

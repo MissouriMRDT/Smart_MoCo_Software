@@ -21,6 +21,11 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "PID.h"
+#include "VNH.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 /* USER CODE END Includes */
 
@@ -36,7 +41,7 @@
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
+#define BRUSHLESS 0
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -47,6 +52,7 @@ CAN_HandleTypeDef hcan;
 TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim2;
 TIM_HandleTypeDef htim3;
+TIM_HandleTypeDef htim7;
 TIM_HandleTypeDef htim14;
 TIM_HandleTypeDef htim15;
 TIM_HandleTypeDef htim16;
@@ -54,6 +60,13 @@ TIM_HandleTypeDef htim17;
 
 /* USER CODE BEGIN PV */
 
+PID pid_Brushed = {};
+PID pid_Brushless = {};
+
+float velocity = 0.0f;
+float currAngle = 0.0f;
+float setpoint = 0.0f;
+float offset = 0.0f;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -68,6 +81,7 @@ static void MX_TIM17_Init(void);
 static void MX_ADC_Init(void);
 static void MX_TIM14_Init(void);
 static void MX_TIM15_Init(void);
+static void MX_TIM7_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -85,7 +99,11 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  #if BRUSHLESS
+	pid_init(&pid_Brushed, 0.05, 0, 0, -30, 30);
+  #else
+	pid_init(&pid_Brushless, 0.05, 0, 0, -30, 30);
+  #endif
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -115,6 +133,7 @@ int main(void)
   MX_ADC_Init();
   MX_TIM14_Init();
   MX_TIM15_Init();
+  MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -126,6 +145,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+
   }
   /* USER CODE END 3 */
 }
@@ -409,6 +429,44 @@ static void MX_TIM3_Init(void)
 
   /* USER CODE END TIM3_Init 2 */
   HAL_TIM_MspPostInit(&htim3);
+
+}
+
+/**
+  * @brief TIM7 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM7_Init(void)
+{
+
+  /* USER CODE BEGIN TIM7_Init 0 */
+
+  /* USER CODE END TIM7_Init 0 */
+
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+
+  /* USER CODE BEGIN TIM7_Init 1 */
+
+  /* USER CODE END TIM7_Init 1 */
+  htim7.Instance = TIM7;
+  htim7.Init.Prescaler = 0;
+  htim7.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim7.Init.Period = 3199;
+  htim7.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_Base_Init(&htim7) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim7, &sMasterConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM7_Init 2 */
+
+  /* USER CODE END TIM7_Init 2 */
 
 }
 
@@ -703,6 +761,56 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  if (htim->Instance == TIM7) // Check which timer triggered the interrupt
+  {
+	#if BRUSHLESS
+	  velocity = pid_update(&pid_Brushless, setpoint, currAngle, 0.001);
+	  if (HAL_GPIO_ReadPin(LIM_A_GPIO_Port, LIM_A_Pin) velocity = 0;
+
+	#else
+	  velocity = pid_update(&pid_Brushless, setpoint, currAngle, 0.001);
+	  velocity = pid_update(&pid_Brushed, setpoint, currAngle, 0.001);
+	  uint8_t dir = (velocity > 0) ? 0 : 1;
+	  DriveMotor(fabsf(velocity), dir, currAngle);
+	#endif
+  }
+}
+
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+{
+//	counter = __HAL_TIM_GET_COUNTER(htim);
+	if (htim->Instance == TIM15 && htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1)
+	    {
+	        uint32_t period_us = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_1);
+	        uint32_t pulse_us  = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_2);
+//	        printf("Pulse_us:\t%d", pulse_us);
+//	        printf("\n");
+	        if (period_us > 0)
+	        {
+	            // V2 datasheet specs: 3.884 us (0 deg) to 998.06 us (360 deg)
+//	            const uint32_t min_us = 1;
+	            const uint32_t max_us =  1024;
+
+	            currAngle = ((float)pulse_us / (float)max_us)  * 360.0;
+	            currAngle -= offset;
+	            currAngle = fmodf(currAngle, 360.0);
+
+	            if (currAngle > 180.0) {
+	            	currAngle -= 360.0;
+	            }
+	            else if (currAngle < -180.0) {
+	            	currAngle += 360.0;
+	            }
+	        }
+	    }
+
+
+
+//	printf("Frequency%d", Frequency);
+}
+
 
 /* USER CODE END 4 */
 
