@@ -1,0 +1,9 @@
+../Core/Src/led_control.c:51:13:Set_Raw_RGB	24	static
+../Core/Src/led_control.c:57:6:LED_Init	8	static
+../Core/Src/led_control.c:63:6:LED_RunStartup	24	static
+../Core/Src/led_control.c:79:6:LED_SetMotorForward	8	static
+../Core/Src/led_control.c:85:6:LED_SetMotorReverse	8	static
+../Core/Src/led_control.c:91:6:LED_SetIdle	8	static
+../Core/Src/led_control.c:97:6:LED_SetError	24	static
+../Core/Src/led_control.c:112:6:LED_ClearError	8	static
+../Core/Src/led_control.c:118:6:LED_Task	24	static

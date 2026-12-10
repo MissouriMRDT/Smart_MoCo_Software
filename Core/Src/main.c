@@ -23,6 +23,7 @@
 /* USER CODE BEGIN Includes */
 #include "PID.h"
 #include "VNH.h"
+#include "BrushlessCAN.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,6 +43,8 @@
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
 #define BRUSHLESS 0
+#define Brushless_CAN_ID 0x203
+#define MST_ID 0x13
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -59,6 +62,25 @@ TIM_HandleTypeDef htim16;
 TIM_HandleTypeDef htim17;
 
 /* USER CODE BEGIN PV */
+
+CAN_TxHeaderTypeDef BrushlessMotorHeader;
+CAN_RxHeaderTypeDef BrushessRxHeader;
+
+
+BrushlessData SpeedPacket;
+BrushlessData PositionPacket;
+BrushlessData EnablePacket;
+BrushlessData DisablePacket;
+BrushlessData ReadParameterPacket;
+BrushlessData ClearErrorPacket;
+
+uint32_t TxMailbox;
+uint8_t BrushlessRecieveData[8];
+CAN_FilterTypeDef canfilterconfig;
+volatile uint8_t datacheck = 0;
+BrushlessData BrushlessDataBuffer[8] = {};
+
+
 
 PID pid_Brushed = {};
 PID pid_Brushless = {};
@@ -101,6 +123,14 @@ int main(void)
   /* USER CODE BEGIN 1 */
   #if BRUSHLESS
 	pid_init(&pid_Brushed, 0.05, 0, 0, -30, 30);
+
+	SpeedPacket.packetData = {0x00,0x00,0x00,0x40};
+	PositionPacket.packetData = {0x00, 0x00, 0x30, 0x41, 0x00, 0x00, 0x00, 0x40};
+	EnablePacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFC};
+	DisablePacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFD};
+	ReadParameterPacket.packetData = {0x03, 0x00, 0x33, 0x50};
+	ClearErrorPacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFB}
+
   #else
 	pid_init(&pid_Brushless, 0.05, 0, 0, -30, 30);
   #endif
@@ -112,7 +142,16 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
+  canfilterconfig.FilterActivation = CAN_FILTER_ENABLE;
+  canfilterconfig.FilterBank = 0;  // which filter bank to use from the assigned ones
+  canfilterconfig.FilterFIFOAssignment = CAN_FILTER_FIFO0;
+  canfilterconfig.FilterIdHigh = MST_ID<<5;
+  canfilterconfig.FilterIdLow = 0;
+  canfilterconfig.FilterMaskIdHigh = 0x7FF<<5;  // Mask All ID Bits, so only 1 ID is allowed
+  canfilterconfig.FilterMaskIdLow = 0x0000;
+  canfilterconfig.FilterMode = CAN_FILTERMODE_IDMASK;
+  canfilterconfig.FilterScale = CAN_FILTERSCALE_32BIT;
+  canfilterconfig.SlaveStartFilterBank = 1;
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -135,6 +174,24 @@ int main(void)
   MX_TIM15_Init();
   MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
+  HAL_TIM_Encoder_Start(&htim1, TIM_CHANNEL_ALL);
+
+  HAL_CAN_ConfigFilter(&hcan, &canfilterconfig);
+  HAL_CAN_Start(&hcan);
+
+
+  //CAN Setup
+  BrushlessMotorHeader.IDE = CAN_ID_STD;
+  BrushlessMotorHeader.StdId = Brushless_CAN_ID;
+  BrushlessMotorHeader.RTR = CAN_RTR_DATA;
+  BrushlessMotorHeader.DLC = 8;
+
+
+  if (HAL_CAN_ActivateNotification(&hcan, CAN_IT_RX_FIFO0_MSG_PENDING) != HAL_OK)
+   {
+ 	  Error_Handler();
+   }
+
 
   /* USER CODE END 2 */
 
@@ -143,19 +200,18 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-	  LED_Task();
 
-	        if (fault_detected) {
-	            LED_SetError(LED_ERR_3);
-	        } else if (motor_dir == DIR_FWD) {
-	            LED_SetMotorForward();
-	        } else if (motor_dir == DIR_REV) {
-	            LED_SetMotorReverse();
-	        } else {
-	            LED_SetIdle();
-	        }
     /* USER CODE BEGIN 3 */
+	if (datacheck) {
+		//send CAN
 
+		if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, BrushlessDataBuffer[i], &TxMailbox) != HAL_OK)
+		{
+		   Error_Handler ();
+		}
+
+		datacheck = 0;
+	}
   }
   /* USER CODE END 3 */
 }
@@ -312,12 +368,12 @@ static void MX_TIM1_Init(void)
   htim1.Init.Period = 65535;
   htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim1.Init.RepetitionCounter = 0;
-  htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
-  sConfig.EncoderMode = TIM_ENCODERMODE_TI1;
+  htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+  sConfig.EncoderMode = TIM_ENCODERMODE_TI12;
   sConfig.IC1Polarity = TIM_ICPOLARITY_RISING;
   sConfig.IC1Selection = TIM_ICSELECTION_DIRECTTI;
   sConfig.IC1Prescaler = TIM_ICPSC_DIV1;
-  sConfig.IC1Filter = 0;
+  sConfig.IC1Filter = 10;
   sConfig.IC2Polarity = TIM_ICPOLARITY_RISING;
   sConfig.IC2Selection = TIM_ICSELECTION_DIRECTTI;
   sConfig.IC2Prescaler = TIM_ICPSC_DIV1;
@@ -819,6 +875,29 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 
 
 //	printf("Frequency%d", Frequency);
+}
+
+
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+{
+  if (HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &BrushessRxHeader, BrushlessRecieveData) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if ((BrushessRxHeader.StdId == Brushless_CAN_ID))
+  {
+	  uint32_t package = RxData[7];
+	  package = (package << 8) | RxData[6];
+	  package = (package << 8) | RxData[5];
+	  package = (package << 8) | RxData[4];
+	  //
+	  float value;
+	  memcpy(&value, &package, sizeof(value));
+
+	  datacheck = 1;
+
+  }
+
 }
 
 
