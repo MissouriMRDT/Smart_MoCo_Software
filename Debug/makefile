@@ -34,34 +34,34 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := SMoCo Software
+BUILD_ARTIFACT_NAME := Smart_MoCo_Software
 BUILD_ARTIFACT_EXTENSION := elf
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
 
 # Add inputs and outputs from these tool invocations to the build variables 
 EXECUTABLES += \
-SMoCo\ Software.elf \
+Smart_MoCo_Software.elf \
 
 MAP_FILES += \
-SMoCo\ Software.map \
+Smart_MoCo_Software.map \
 
 SIZE_OUTPUT += \
 default.size.stdout \
 
 OBJDUMP_LIST += \
-SMoCo\ Software.list \
+Smart_MoCo_Software.list \
 
 
 # All Target
 all: main-build
 
 # Main-build Target
-main-build: SMoCo\ Software.elf secondary-outputs
+main-build: Smart_MoCo_Software.elf secondary-outputs
 
 # Tool invocations
-SMoCo\ Software.elf SMoCo\ Software.map: $(OBJS) $(USER_OBJS) C:\Users\aiden\OneDrive\Documents\Github\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "SMoCo Software.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m0 -T"C:\Users\aiden\OneDrive\Documents\Github\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="SMoCo Software.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Smart_MoCo_Software.elf Smart_MoCo_Software.map: $(OBJS) $(USER_OBJS) C:\Users\aiden\OneDrive\Documents\Github\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "Smart_MoCo_Software.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m0 -T"C:\Users\aiden\OneDrive\Documents\Github\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Smart_MoCo_Software.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
@@ -70,14 +70,14 @@ default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-SMoCo\ Software.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "SMoCo Software.list"
+Smart_MoCo_Software.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "Smart_MoCo_Software.list"
 	@echo 'Finished building: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) SMoCo\ Software.elf SMoCo\ Software.list SMoCo\ Software.map SMoCo\\ Software.elf default.size.stdout
+	-$(RM) Smart_MoCo_Software.elf Smart_MoCo_Software.list Smart_MoCo_Software.map default.size.stdout
 	-@echo ' '
 
 secondary-outputs: $(SIZE_OUTPUT) $(OBJDUMP_LIST)

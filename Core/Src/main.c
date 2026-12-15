@@ -24,6 +24,7 @@
 #include "PID.h"
 #include "VNH.h"
 #include "BrushlessCAN.h"
+#include "can.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -77,7 +78,7 @@ BrushlessData ClearErrorPacket;
 uint32_t TxMailbox;
 uint8_t BrushlessRecieveData[8];
 CAN_FilterTypeDef canfilterconfig;
-volatile uint8_t datacheck = 0;
+//volatile uint8_t datacheck = 0;
 BrushlessData BrushlessDataBuffer[8] = {};
 
 
@@ -202,15 +203,15 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	if (datacheck) {
+	if (1) {
 		//send CAN
 
-		if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, BrushlessDataBuffer[i], &TxMailbox) != HAL_OK)
+		if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, BrushlessDataBuffer[0].packetData, &TxMailbox) != HAL_OK)
 		{
 		   Error_Handler ();
 		}
 
-		datacheck = 0;
+
 	}
   }
   /* USER CODE END 3 */
@@ -877,29 +878,17 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 //	printf("Frequency%d", Frequency);
 }
 
-
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
-{
-  if (HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &BrushessRxHeader, BrushlessRecieveData) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if ((BrushessRxHeader.StdId == Brushless_CAN_ID))
-  {
-	  uint32_t package = RxData[7];
-	  package = (package << 8) | RxData[6];
-	  package = (package << 8) | RxData[5];
-	  package = (package << 8) | RxData[4];
-	  //
-	  float value;
-	  memcpy(&value, &package, sizeof(value));
-
-	  datacheck = 1;
-
-  }
-
-}
-
+//
+//void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+//{
+//  if (HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &BrushessRxHeader, BrushlessRecieveData) != HAL_OK)
+//  {
+//    Error_Handler();
+//  }
+//
+//
+//}
+//
 
 /* USER CODE END 4 */
 
