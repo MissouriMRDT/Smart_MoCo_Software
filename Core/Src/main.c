@@ -80,11 +80,10 @@ uint8_t BrushlessRecieveData[8];
 CAN_FilterTypeDef canfilterconfig;
 //volatile uint8_t datacheck = 0;
 BrushlessData BrushlessDataBuffer[8] = {};
+CANObj canobj;
 
 
-
-PID pid_Brushed = {};
-PID pid_Brushless = {};
+PID pid = {}
 
 float velocity = 0.0f;
 float currAngle = 0.0f;
@@ -123,7 +122,7 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
   #if BRUSHLESS
-	pid_init(&pid_Brushed, 0.05, 0, 0, -30, 30);
+	pid_init(&pid, 0.05, 0, 0, -30, 30);
 
 	SpeedPacket.packetData = {0x00,0x00,0x00,0x40};
 	PositionPacket.packetData = {0x00, 0x00, 0x30, 0x41, 0x00, 0x00, 0x00, 0x40};
@@ -133,8 +132,13 @@ int main(void)
 	ClearErrorPacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFB}
 
   #else
-	pid_init(&pid_Brushless, 0.05, 0, 0, -30, 30);
+	pid_init(&pid, 0.05, 0, 0, -30, 30);
   #endif
+
+	initCan(&canobj);
+	canobj.id = 0x05;
+
+
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -203,16 +207,15 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	if (1) {
-		//send CAN
-
-		if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, BrushlessDataBuffer[0].packetData, &TxMailbox) != HAL_OK)
-		{
-		   Error_Handler ();
-		}
-
-
-	}
+	  if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, BrushlessDataBuffer[0].packetData, &TxMailbox) != HAL_OK)
+	  {
+	  	Error_Handler();
+	  }
+	  pid.Kp = canobj.params.p;
+	  pid.Ki = canobj.params.i;
+	  pid.Kd = canobj.params.d;
+	  canobj.params.rPosition = currAngle;
+	  canobj.params.rVelocity = velocity;
   }
   /* USER CODE END 3 */
 }
@@ -837,8 +840,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	  if (HAL_GPIO_ReadPin(LIM_A_GPIO_Port, LIM_A_Pin) velocity = 0;
 
 	#else
-	  velocity = pid_update(&pid_Brushless, setpoint, currAngle, 0.001);
-	  velocity = pid_update(&pid_Brushed, setpoint, currAngle, 0.001);
+	  velocity = pid_update(&pid, setpoint, currAngle, 0.001);
 	  uint8_t dir = (velocity > 0) ? 0 : 1;
 	  DriveMotor(fabsf(velocity), dir, currAngle);
 	#endif
