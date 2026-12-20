@@ -9,6 +9,9 @@
   * 		pregenerated stm initialization function.
   * @retval none
   */
+
+float value = 0.0;
+
 void initCan(CANObj* obj)
 {
 	INIT_PACKET_ORG(obj);//this is needed to write the data from the packets.
@@ -86,7 +89,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HANDLER *hcan)
 		  package = (package << 8) | data[5];
 		  package = (package << 8) | data[4];
 		  //
-		  float value;
+
 		  memcpy(&value, &package, sizeof(value));
 
 	  }

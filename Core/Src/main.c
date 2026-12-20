@@ -45,6 +45,7 @@
 /* USER CODE BEGIN PM */
 #define BRUSHLESS 0
 #define Brushless_CAN_ID 0x203
+#define ARM_BOARD_ID 0x05
 #define MST_ID 0x13
 /* USER CODE END PM */
 
@@ -79,11 +80,10 @@ uint32_t TxMailbox;
 uint8_t BrushlessRecieveData[8];
 CAN_FilterTypeDef canfilterconfig;
 //volatile uint8_t datacheck = 0;
-BrushlessData BrushlessDataBuffer[8] = {};
 CANObj canobj;
 
 
-PID pid = {}
+PID pid = {};
 
 float velocity = 0.0f;
 float currAngle = 0.0f;
@@ -129,14 +129,14 @@ int main(void)
 	EnablePacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFC};
 	DisablePacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFD};
 	ReadParameterPacket.packetData = {0x03, 0x00, 0x33, 0x50};
-	ClearErrorPacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFB}
+	ClearErrorPacket.packetData = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFB};
 
   #else
 	pid_init(&pid, 0.05, 0, 0, -30, 30);
   #endif
 
 	initCan(&canobj);
-	canobj.id = 0x05;
+	canobj.id = ARM_BOARD_ID;
 
 
   /* USER CODE END 1 */
@@ -197,7 +197,13 @@ int main(void)
  	  Error_Handler();
    }
 
+#if BRUSHLESS
+  if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, EnablePacket.packetData, &TxMailbox) != HAL_OK)
+  {
+  	 Error_Handler();
+  }
 
+#endif
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -207,16 +213,25 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, BrushlessDataBuffer[0].packetData, &TxMailbox) != HAL_OK)
+#if BRUSHLESS
+	  if (HAL_CAN_AddTxMessage(&hcan, &BrushlessMotorHeader, SpeedPacket.packetData, &TxMailbox) != HAL_OK)
 	  {
 	  	Error_Handler();
 	  }
+#endif
 	  pid.Kp = canobj.params.p;
 	  pid.Ki = canobj.params.i;
 	  pid.Kd = canobj.params.d;
 	  canobj.params.rPosition = currAngle;
 	  canobj.params.rVelocity = velocity;
+	  canobj.params.alim = HAL_GPIO_ReadPin(LIM_A_GPIO_Port, LIM_A_Pin);
+	  canobj.params.blim = HAL_GPIO_ReadPin(LIM_B_GPIO_Port, LIM_B_Pin);
+	  canobj.params.dutyCycle = (velocity / (float) 30) * 65535;
+	  canobj.params.tPosition = setpoint;
+
+
   }
+
   /* USER CODE END 3 */
 }
 
