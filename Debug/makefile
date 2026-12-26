@@ -9,6 +9,7 @@ RM := rm -rf
 
 # All of the sources participating in the build are defined here
 -include sources.mk
+-include SMOCO_CAN_Protocol/src/subdir.mk
 -include Drivers/STM32F0xx_HAL_Driver/Src/subdir.mk
 -include Core/Startup/subdir.mk
 -include Core/Src/subdir.mk
@@ -34,34 +35,34 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := Smart_MoCo_Software
+BUILD_ARTIFACT_NAME := SMoCo Software
 BUILD_ARTIFACT_EXTENSION := elf
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
 
 # Add inputs and outputs from these tool invocations to the build variables 
 EXECUTABLES += \
-Smart_MoCo_Software.elf \
+SMoCo\ Software.elf \
 
 MAP_FILES += \
-Smart_MoCo_Software.map \
+SMoCo\ Software.map \
 
 SIZE_OUTPUT += \
 default.size.stdout \
 
 OBJDUMP_LIST += \
-Smart_MoCo_Software.list \
+SMoCo\ Software.list \
 
 
 # All Target
 all: main-build
 
 # Main-build Target
-main-build: Smart_MoCo_Software.elf secondary-outputs
+main-build: SMoCo\ Software.elf secondary-outputs
 
 # Tool invocations
-Smart_MoCo_Software.elf Smart_MoCo_Software.map: $(OBJS) $(USER_OBJS) C:\Users\aiden\OneDrive\Documents\Github\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "Smart_MoCo_Software.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m0 -T"C:\Users\aiden\OneDrive\Documents\Github\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Smart_MoCo_Software.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+SMoCo\ Software.elf SMoCo\ Software.map: $(OBJS) $(USER_OBJS) C:\Users\gavin\Desktop\MRDT\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "SMoCo Software.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m0 -T"C:\Users\gavin\Desktop\MRDT\Smart_MoCo_Software\STM32F072C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="SMoCo Software.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
@@ -70,14 +71,14 @@ default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-Smart_MoCo_Software.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "Smart_MoCo_Software.list"
+SMoCo\ Software.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "SMoCo Software.list"
 	@echo 'Finished building: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) Smart_MoCo_Software.elf Smart_MoCo_Software.list Smart_MoCo_Software.map default.size.stdout
+	-$(RM) SMoCo\ Software.elf SMoCo\ Software.list SMoCo\ Software.map SMoCo\\ Software.elf default.size.stdout
 	-@echo ' '
 
 secondary-outputs: $(SIZE_OUTPUT) $(OBJDUMP_LIST)

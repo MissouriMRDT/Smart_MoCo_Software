@@ -135,7 +135,7 @@ int main(void)
 	pid_init(&pid, 0.05, 0, 0, -30, 30);
   #endif
 
-	initCan(&canobj);
+	initCan(&canobj, SMOCO, NULL);
 	canobj.id = ARM_BOARD_ID;
 
 

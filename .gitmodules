@@ -1,0 +1,4 @@
+[submodule "SMOCO_CAN_Protocol"]
+	path = SMOCO_CAN_Protocol
+	url = https://github.com/MissouriMRDT/SMOCO_CAN_Protocol.git
+	branch = 2027_Rev1

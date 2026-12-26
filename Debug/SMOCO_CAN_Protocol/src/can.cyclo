@@ -1,0 +1,5 @@
+../SMOCO_CAN_Protocol/src/can.c:12:6:initCan	3
+../SMOCO_CAN_Protocol/src/can.c:70:6:setRXCallback	1
+../SMOCO_CAN_Protocol/src/can.c:92:6:HAL_CAN_RxFifo0MsgPendingCallback	11
+../SMOCO_CAN_Protocol/src/can.c:137:6:smocoPushTXBuffer	1
+../SMOCO_CAN_Protocol/src/can.c:174:6:initPacketOrg	3
