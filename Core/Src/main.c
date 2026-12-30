@@ -44,6 +44,7 @@
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
 #define BRUSHLESS 0
+#define ID 0x01
 #define Brushless_CAN_ID 0x203
 #define ARM_BOARD_ID 0x05
 #define MST_ID 0x13
@@ -110,7 +111,6 @@ static void MX_TIM7_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
 /* USER CODE END 0 */
 
 /**
@@ -135,8 +135,7 @@ int main(void)
 	pid_init(&pid, 0.05, 0, 0, -30, 30);
   #endif
 
-	initCan(&canobj, SMOCO, NULL);
-	canobj.id = ARM_BOARD_ID;
+	initCan(&canobj, ID, SMOCO, NULL);
 
 
   /* USER CODE END 1 */
@@ -179,11 +178,12 @@ int main(void)
   MX_TIM15_Init();
   MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
-  HAL_TIM_Encoder_Start(&htim1, TIM_CHANNEL_ALL);
 
   HAL_CAN_ConfigFilter(&hcan, &canfilterconfig);
   HAL_CAN_Start(&hcan);
 
+  //Start TX Interrupt
+  HAL_TIM_Base_Start_IT(&htim7);
 
   //CAN Setup
   BrushlessMotorHeader.IDE = CAN_ID_STD;
@@ -862,7 +862,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   }
 }
 
-void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+/*void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
 //	counter = __HAL_TIM_GET_COUNTER(htim);
 	if (htim->Instance == TIM15 && htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1)
@@ -893,7 +893,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 
 
 //	printf("Frequency%d", Frequency);
-}
+}*/
 
 //
 //void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)

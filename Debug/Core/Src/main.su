@@ -12,5 +12,4 @@
 ../Core/Src/main.c:746:13:MX_TIM17_Init	72	static
 ../Core/Src/main.c:808:13:MX_GPIO_Init	48	static
 ../Core/Src/main.c:849:6:HAL_TIM_PeriodElapsedCallback	32	static
-../Core/Src/main.c:865:6:HAL_TIM_IC_CaptureCallback	40	static
 ../Core/Src/main.c:916:6:Error_Handler	8	static,ignoring_inline_asm

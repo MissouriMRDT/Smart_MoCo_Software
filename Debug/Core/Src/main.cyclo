@@ -12,5 +12,4 @@
 ../Core/Src/main.c:746:13:MX_TIM17_Init	5
 ../Core/Src/main.c:808:13:MX_GPIO_Init	1
 ../Core/Src/main.c:849:6:HAL_TIM_PeriodElapsedCallback	3
-../Core/Src/main.c:865:6:HAL_TIM_IC_CaptureCallback	6
 ../Core/Src/main.c:916:6:Error_Handler	1
