@@ -25,9 +25,6 @@
 #include "VNH.h"
 #include "BrushlessCAN.h"
 #include "can.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 /* USER CODE END Includes */
 
@@ -119,7 +116,6 @@ static void MX_TIM7_Init(void);
   */
 int main(void)
 {
-
   /* USER CODE BEGIN 1 */
   #if BRUSHLESS
 	pid_init(&pid, 0.05, 0, 0, -30, 30);
@@ -228,10 +224,7 @@ int main(void)
 	  canobj.params.blim = HAL_GPIO_ReadPin(LIM_B_GPIO_Port, LIM_B_Pin);
 	  canobj.params.dutyCycle = (velocity / (float) 30) * 65535;
 	  canobj.params.tPosition = setpoint;
-
-
   }
-
   /* USER CODE END 3 */
 }
 
@@ -889,9 +882,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	            }
 	        }
 	    }
-
-
-
 //	printf("Frequency%d", Frequency);
 }*/
 

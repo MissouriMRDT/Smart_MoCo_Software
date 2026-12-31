@@ -29,7 +29,8 @@ SMOCO_CAN_Protocol/src/can.o: ../SMOCO_CAN_Protocol/src/can.c \
  ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_pwr.h \
  ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_pwr_ex.h \
  ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_tim.h \
- ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_tim_ex.h
+ ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_tim_ex.h \
+ ../Core/Inc/encoder.h ../Core/Inc/main.h
 C:/Users/gavin/Desktop/MRDT/Smart_MoCo_Software/SMOCO_CAN_Protocol/inc/can.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal.h:
@@ -62,3 +63,5 @@ C:/Users/gavin/Desktop/MRDT/Smart_MoCo_Software/SMOCO_CAN_Protocol/inc/can.h:
 ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_pwr_ex.h:
 ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_tim.h:
 ../Drivers/STM32F0xx_HAL_Driver/Inc/stm32f0xx_hal_tim_ex.h:
+../Core/Inc/encoder.h:
+../Core/Inc/main.h:

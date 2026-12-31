@@ -10,18 +10,37 @@
 
 #include "main.h"
 
+#define PI 3.14159265358979323846
+
+typedef enum {
+	QUADRATURE_ENCODER,
+	ABSOLUTE_ENCODER
+} ENCODER_TYPE;
+
 typedef struct {
+	ENCODER_TYPE type;
 	TIM_HandleTypeDef* htim;
-	int32_t count;
-	float countsPerRev;
-	float revs;
 	float rads;
+	union {
+		struct {
+			int32_t count;
+			float countsPerRev;
+			float revs;
+		};
+		struct {
+			float encoderLow;
+			float encoderHigh;
+			float offset;
+		};
+	};
 } encoderObj;
 
 static uint16_t encodersCount = 0;
 static encoderObj** encoders;
 
-void initEncoder(encoderObj* encoder, TIM_HandleTypeDef* htim);
+void initQuadratureEncoder(encoderObj* encoder, TIM_HandleTypeDef* htim, float countsPerRev);
+void initAbsoluteEncoder(encoderObj* encoder, TIM_HandleTypeDef* htim, float encoderLow, float encoderHigh, float offset);
+
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim);
 
 #endif /* INC_ENCODER_H_ */

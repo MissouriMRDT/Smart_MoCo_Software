@@ -1,2 +1,4 @@
-../Core/Src/encoder.c:10:6:initEncoder	24	static
-../Core/Src/encoder.c:29:6:HAL_TIM_IC_CaptureCallback	24	static
+../Core/Src/encoder.c:12:6:initQuadratureEncoder	24	static
+../Core/Src/encoder.c:23:6:initAbsoluteEncoder	24	static
+../Core/Src/encoder.c:36:6:HAL_TIM_IC_CaptureCallback	32	static
+../Core/Src/encoder.c:71:6:addToEncoders	24	static
