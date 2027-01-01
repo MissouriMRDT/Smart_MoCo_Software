@@ -115,7 +115,7 @@ void CANRXHandle(PACKET_TYPE type)
 	//reply ping when received.
 	if (type == SMOCO_PING)
 	{
-		smocoPushTXBuffer(&canob, SMOCO_PING);
+		smocoPushTXBuffer(&canobj, SMOCO_PING);
 	}
 }
 /* USER CODE END 0 */
@@ -141,7 +141,7 @@ int main(void)
 	pid_init(&pid, 0.05, 0, 0, -30, 30);
   #endif
 
-	initCan(&canobj, ID, SMOCO, NULL);
+	initCan(&canobj, ID, SMOCO, CANRXHandle);
 
 
   /* USER CODE END 1 */
