@@ -108,6 +108,16 @@ static void MX_TIM7_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+
+void CANRXHandle(PACKET_TYPE type)
+{
+	//reply ping when received.
+	if (type == SMOCO_PING)
+	{
+		smocoPushTXBuffer(&canob, SMOCO_PING);
+	}
+}
 /* USER CODE END 0 */
 
 /**
@@ -177,6 +187,7 @@ int main(void)
 
   HAL_CAN_ConfigFilter(&hcan, &canfilterconfig);
   HAL_CAN_Start(&hcan);
+
 
   //Start TX Interrupt
   HAL_TIM_Base_Start_IT(&htim7);
