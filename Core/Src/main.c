@@ -859,6 +859,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	  if (HAL_GPIO_ReadPin(LIM_A_GPIO_Port, LIM_A_Pin) velocity = 0;
 
 	#else
+	  pid.Kp = canobj.params.p;
+	  pid.Ki = canobj.params.i;
+	  pid.Kd = canobj.params.d;
 	  velocity = pid_update(&pid, setpoint, currAngle, 0.001);
 	  uint8_t dir = (velocity > 0) ? 0 : 1;
 	  DriveMotor(fabsf(velocity), dir, currAngle);

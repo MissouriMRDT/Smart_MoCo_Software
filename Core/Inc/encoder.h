@@ -21,6 +21,8 @@ typedef struct {
 	ENCODER_TYPE type;
 	TIM_HandleTypeDef* htim;
 	float rads;
+	float vel;
+	int64_t prevSample;
 	union {
 		struct {
 			int32_t count;

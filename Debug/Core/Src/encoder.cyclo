@@ -1,4 +1,4 @@
 ../Core/Src/encoder.c:12:6:initQuadratureEncoder	1
 ../Core/Src/encoder.c:23:6:initAbsoluteEncoder	1
-../Core/Src/encoder.c:36:6:HAL_TIM_IC_CaptureCallback	7
-../Core/Src/encoder.c:71:6:addToEncoders	2
+../Core/Src/encoder.c:36:6:HAL_TIM_IC_CaptureCallback	9
+../Core/Src/encoder.c:79:6:addToEncoders	2

@@ -39,6 +39,8 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 	{
 		if (encoders[i]->htim == htim)
 		{
+			float prevRads = encoders[i]->rads;
+
 			if (encoders[i]->type == QUADRATURE_ENCODER)
 			{
 				encoders[i]->count = __HAL_TIM_GET_COUNTER(htim);
@@ -64,6 +66,12 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 					}
 				}
 			}
+
+			if (encoders[i]->prevSample != -1)
+			{
+				encoders[i]->vel = (encoders[i]->rads - prevRads) / (HAL_GetTick() - encoders[i]->prevSample);
+			}
+			encoders[i]->prevSample = HAL_GetTick();
 		}
 	}
 }
@@ -79,6 +87,7 @@ void addToEncoders(encoderObj* encoder)
 		encoders[i] = temp[i];
 	}
 	encoders[encodersCount - 1] = encoder;
+	encoder->prevSample = -1;
 
 	free(temp);
 }
